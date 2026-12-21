@@ -10,6 +10,9 @@ Before implementing, inspect the relevant code and [docs/architecture.md](docs/a
 
 - Preserve existing responsibilities and references: Domain contains contracts and models; Application contains tools and handlers; Infrastructure contains implementations and integrations; the host composes services.
 - Follow `.editorconfig` and existing patterns. Handle external failures with `Result` and `PromptResult` as appropriate and propagate cancellation when the contract permits.
+- When a method or constructor call spans multiple lines, place the first argument on a new line after the opening parenthesis.
+- Separate a declaration containing a multiline method or constructor call from adjacent declarations with blank lines. Group consecutive `using var` declarations together, and separate the group from adjacent non-using declarations with blank lines.
+- Separate declaration blocks from subsequent method calls with a blank line. Surround complete multiline statements, including fluent call chains, with blank lines when adjacent to other statements.
 - When adding or extending custom tools, use the `$create-custom-tool` skill. For tools and HTTP clients, follow the registrations and conventions in `docs/development.md` and verify the complete dependency injection flow.
 - Avoid unnecessary dependencies, allocations, processes, and continuous work. Do not claim Raspberry Pi compatibility or performance without validation on the device.
 
