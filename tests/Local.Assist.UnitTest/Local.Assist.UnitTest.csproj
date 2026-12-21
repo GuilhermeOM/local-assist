@@ -20,4 +20,9 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../src/Local.Assist.Application/Local.Assist.Application.csproj" />
+    <ProjectReference Include="../../src/Local.Assist.Infrastructure/Local.Assist.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -93,7 +93,7 @@ internal sealed class MicrophoneCapturerBackground : BackgroundService
         }
     }
 
-    private void OnMicrophoneDataAvailable(object? sender, WaveInEventArgs eventArgs)
+    internal void OnMicrophoneDataAvailable(object? sender, WaveInEventArgs eventArgs)
     {
         if (!_speechService.SpeechInProgress.Wait(0))
         {
