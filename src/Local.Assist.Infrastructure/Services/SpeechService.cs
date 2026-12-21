@@ -50,7 +50,7 @@ public sealed class SpeechService : ISpeechService
         }
     }
 
-    private async Task CreateAudioAsync(
+    internal async Task CreateAudioAsync(
         string texto,
         string arquivoWav,
         CancellationToken cancellationToken)

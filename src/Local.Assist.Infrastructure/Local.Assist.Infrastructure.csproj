@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Local.Assist.Domain\Local.Assist.Domain.csproj" />
     <InternalsVisibleTo Include="Local.Assist.UnitTest" />
+    <InternalsVisibleTo Include="Local.Assist.IntegrationTest" />
     <ProjectReference Include="..\Local.Assist.Application\Local.Assist.Application.csproj" />
   </ItemGroup>
 
