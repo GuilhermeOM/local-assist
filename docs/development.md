@@ -22,6 +22,8 @@ The host starts capture automatically; stop it with Ctrl+C. The Whisper model pa
 
 For auxiliary observability, `docker compose up -d` starts Loki on port 3100 and Grafana on port 3000. Serilog is configured for console and Loki. Compose enables anonymous administrative access to Grafana, and Loki has no authentication: keep this configuration in a controlled environment. These services are optional for development, but the Loki sink is configured by default; check logs if it is unavailable.
 
+For the separate Docker environment that runs integration tests with Piper, Whisper, and Ollama, see [testing.md](testing.md). It does not start the application host or access audio devices.
+
 ## Change conventions
 
 - Inspect related code before changing behavior and preserve the layer references described in [architecture.md](architecture.md). Follow `.editorconfig`, namespaces, and existing patterns in the affected area.

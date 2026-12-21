@@ -28,17 +28,37 @@ dotnet test tests/Local.Assist.IntegrationTest/Local.Assist.IntegrationTest.cspr
 - Cover success, failure, and boundary cases relevant to the change. Use `[Theory]` for scenarios that share a rule and differ only in data, provided the test remains readable.
 - Keep tests independent, deterministic, and fast. Mock external dependencies with Moq where appropriate; do not rely on real networks, microphones, LLMs, or clocks to prove a unit-level rule.
 
-## Integration tests: initial proposal
+## Integration tests
 
-The goal is to verify the application's real interaction with its dependencies, for example speech synthesis through Piper. The structure below is a proposal to evolve as the first tests are implemented; there is no suite or selection mechanism configured yet.
+The integration suite exercises real dependencies, separately from the fast unit suite. Tests have the `Integration` trait (`Voice` or `Ollama`) and require `LOCAL_ASSIST_INTEGRATION=1`. A normal `dotnet test` discovers and reports them as skipped; skips do not validate integrations. When enabled, missing models and services fail the test instead of being silently skipped.
 
-1. Organize scenarios by integration, for example `Local.Assist.IntegrationTest/Piper/`, with names describing the operation and expected result.
-2. Document each group's prerequisites and allow it to run separately from unit tests. Use explicit selection, such as xUnit categories, when the first tests are added; document the actual command with the implementation.
-3. Run the real dependency and verify an observable result. For Piper, one option is to synthesize a short text and verify that the WAV is valid and contains audio, without comparing exact bytes that may vary across versions or voices.
-4. Isolate temporary files per test and remove them afterward, including on failure. Avoid requiring physical audio output when testing synthesis alone.
-5. Make failures and missing prerequisites clear in the results: do not present tests that did not run as validated integrations. Document external dependencies, expected duration, and any network or device effects.
+The voice scenario invokes the application's Piper synthesis, checks the resulting WAV, converts it to the 16 kHz mono PCM used by capture, and feeds it to the real transcription service and Whisper. It checks speech detection and meaningful words in the transcript, not exact audio bytes. This is synthetic speech: it does not validate a microphone, ALSA, silence timing, playback, or acoustic conditions. The Ollama scenario uses the real application message service and tool definitions, a real Ollama server and model, and captures the text delivered to the speech contract; it checks for a nonempty response, not exact model output. It does not require external weather services or guarantee tool invocation. These are separate integration boundaries, not a complete host end-to-end test.
 
-Today `SpeechService.SpeechAsync` both synthesizes and plays audio, removes the WAV afterward, and uses fixed local paths for Piper and the voice. Testing synthesis alone through the application will require evaluating a way to expose or separate that step; this structure has not yet been implemented. Real playback tests will also need a configured audio environment.
+### Docker Compose
+
+Install Docker Engine and Compose, and allow access to image registries, NuGet, PyPI, Hugging Face, and the Ollama model registry. From the repository root:
+
+```bash
+docker compose -f tests/Local.Assist.IntegrationTest/compose.yaml run --build --rm tests
+docker compose -f tests/Local.Assist.IntegrationTest/compose.yaml down
+```
+
+The first command builds the test image, starts an isolated Ollama server, waits for its health check and model pull, and runs both tests. It returns the test container's exit code. The second stops the server; named volumes retain models for subsequent runs. To deliberately remove the downloaded test models, use `docker compose -f tests/Local.Assist.IntegrationTest/compose.yaml down --volumes`.
+
+Piper 1.8.0 and the Faber voice, Whisper base, and `qwen2.5:0.5b` are test dependencies. They are smaller than the default application models and do not establish their quality or performance. The first run downloads the Ollama image (about 2.2 GB compressed on amd64), the SDK image, and several hundred MB of models; allow at least 10 GB of free disk space and several minutes; CPU inference can take longer on slower machines. No host audio devices or exposed ports are needed. The runner uses persistent volumes and downloads model files to temporary names, verifies their SHA-256 checksums, and moves them into place. Cached files are verified before reuse. Ollama must be reachable and its model pull must finish before tests start; failed downloads or inference fail the run. Volumes are shared by runs of this Compose project, so do not run initialization concurrently.
+
+### Running against local dependencies
+
+The voice test requires the Piper executable and voice paths described in [development.md](development.md). Supply an existing Whisper model. The Ollama test requires a running server and a tool-capable model already installed there:
+
+```bash
+LOCAL_ASSIST_INTEGRATION=1 WHISPER_MODEL_PATH=/absolute/path/to/ggml-small.bin \
+  dotnet test tests/Local.Assist.IntegrationTest/Local.Assist.IntegrationTest.csproj --filter 'Integration=Voice'
+LOCAL_ASSIST_INTEGRATION=1 OLLAMA_URL=http://localhost:11434 OLLAMA_MODEL=qwen2.5:0.5b \
+  dotnet test tests/Local.Assist.IntegrationTest/Local.Assist.IntegrationTest.csproj --filter 'Integration=Ollama'
+```
+
+Tests use isolated temporary WAV files and clean them up even after a failure. Piper and Ollama requests have timeouts; the current transcription contract does not support cancellation, so its inference has no in-process timeout. Only run integration tests against test dependencies: models consume CPU and memory and a model may request configured tools. Treat test failures and skipped tests separately when reporting validation.
 
 ## Manual end-to-end test
 

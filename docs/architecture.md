@@ -14,6 +14,7 @@ Local.Assist is a personal local voice assistant for Linux. It captures speech, 
 | `src/Local.Assist.Infrastructure/` | Audio capture and processing, Ollama, HTTP clients, resilience, and service implementations. |
 | `tests/` | Separate unit and integration test projects. |
 | `docker-compose.yaml`, `loki-config.yaml` | Supporting Loki and Grafana services; they do not start the application or Ollama. |
+| `tests/Local.Assist.IntegrationTest/` | Separate Compose environment for real Piper, Whisper, and Ollama integration tests. |
 
 Project references: Application → Domain; Infrastructure → Application and Domain; host → all three. The solution is `Local.Assist.slnx`. The code uses .NET 10; see the `.csproj` files for dependency versions.
 
